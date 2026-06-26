@@ -1,0 +1,252 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  USER
+}
+
+enum PartnerType {
+  BOOKSTORE
+  DISTRIBUTOR
+}
+
+enum ShipmentStatus {
+  COMPLETED
+  CANCELLED
+}
+
+enum LeaveType {
+  ANNUAL
+  HALF_DAY
+  SICK
+}
+
+enum LeaveStatus {
+  PENDING
+  MANAGER_APPROVED
+  APPROVED
+  REJECTED
+}
+
+enum ApprovalType {
+  PLANNING
+  CONTRACT_DEPOSIT
+  TERMINATION
+}
+
+enum ApprovalStatus {
+  PENDING
+  MANAGER_APPROVED
+  APPROVED
+  REJECTED
+}
+
+model Department {
+  id               String            @id @default(cuid())
+  name             String            @unique
+  managerId        String?           @unique
+  manager          User?             @relation("DepartmentManager", fields: [managerId], references: [id], onDelete: SetNull)
+  users            User[]            @relation("DepartmentMembers")
+  books            Book[]
+  approvalRequests ApprovalRequest[]
+  createdAt        DateTime          @default(now())
+}
+
+model User {
+  id                     String             @id @default(cuid())
+  email                  String             @unique
+  name                   String?
+  image                  String?
+  role                   Role               @default(USER)
+  isActive               Boolean            @default(true)
+  departmentId           String?
+  department             Department?        @relation("DepartmentMembers", fields: [departmentId], references: [id])
+  managedDepartment      Department?        @relation("DepartmentManager")
+  annualLeaveDays        Int                @default(15)
+  accounts               Account[]
+  sessions               Session[]
+  shipments              Shipment[]
+  attendanceRecords      AttendanceRecord[]
+  leaveRequests          LeaveRequest[]     @relation("LeaveRequester")
+  leaveManagerActions    LeaveRequest[]     @relation("LeaveManagerActor")
+  leaveFinalActions      LeaveRequest[]     @relation("LeaveFinalActor")
+  approvalRequests       ApprovalRequest[]  @relation("ApprovalRequester")
+  approvalManagerActions ApprovalRequest[]  @relation("ApprovalManagerActor")
+  approvalFinalActions   ApprovalRequest[]  @relation("ApprovalFinalActor")
+  notifications          Notification[]
+  auditLogs              AuditLog[]
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+}
+
+model ApprovalRequest {
+  id               String           @id @default(cuid())
+  type             ApprovalType
+  title            String
+  content          String
+  amount           Int?
+  contractPartner  String?
+  bookId           String?
+  book             Book?            @relation(fields: [bookId], references: [id])
+  requesterId      String
+  requester        User             @relation("ApprovalRequester", fields: [requesterId], references: [id])
+  departmentId     String?
+  department       Department?      @relation(fields: [departmentId], references: [id])
+  status           ApprovalStatus   @default(PENDING)
+  managerActedById String?
+  managerActedBy   User?            @relation("ApprovalManagerActor", fields: [managerActedById], references: [id])
+  managerActedAt   DateTime?
+  finalActedById   String?
+  finalActedBy     User?            @relation("ApprovalFinalActor", fields: [finalActedById], references: [id])
+  finalActedAt     DateTime?
+  rejectionReason  String?
+  parentId         String?          @unique
+  parent           ApprovalRequest? @relation("ApprovalRevision", fields: [parentId], references: [id])
+  revision         ApprovalRequest? @relation("ApprovalRevision")
+  createdAt        DateTime         @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// 기록 전용(append-only) 감사로그. 애플리케이션 코드에서 수정/삭제 기능을 제공하지 않는다.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  metadata   String?
+  createdAt  DateTime @default(now())
+}
+
+model AttendanceRecord {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  workDate   DateTime
+  checkInAt  DateTime?
+  checkOutAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([userId, workDate])
+}
+
+model LeaveRequest {
+  id               String      @id @default(cuid())
+  userId           String
+  user             User        @relation("LeaveRequester", fields: [userId], references: [id])
+  type             LeaveType
+  startDate        DateTime
+  endDate          DateTime
+  days             Float
+  reason           String?
+  status           LeaveStatus @default(PENDING)
+  managerActedById String?
+  managerActedBy   User?       @relation("LeaveManagerActor", fields: [managerActedById], references: [id])
+  managerActedAt   DateTime?
+  finalActedById   String?
+  finalActedBy     User?       @relation("LeaveFinalActor", fields: [finalActedById], references: [id])
+  finalActedAt     DateTime?
+  rejectionReason  String?
+  createdAt        DateTime    @default(now())
+}
+
+model Book {
+  id                String            @id @default(cuid())
+  isbn              String            @unique
+  title             String
+  price             Int
+  departmentId      String?
+  department        Department?       @relation(fields: [departmentId], references: [id])
+  stockQty          Int               @default(0)
+  lowStockThreshold Int               @default(10)
+  shipments         Shipment[]
+  approvalRequests  ApprovalRequest[]
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model Partner {
+  id          String      @id @default(cuid())
+  name        String
+  type        PartnerType @default(BOOKSTORE)
+  contactName String?
+  phone       String?
+  shipments   Shipment[]
+  createdAt   DateTime    @default(now())
+}
+
+model Shipment {
+  id          String         @id @default(cuid())
+  bookId      String
+  book        Book           @relation(fields: [bookId], references: [id])
+  partnerId   String
+  partner     Partner        @relation(fields: [partnerId], references: [id])
+  quantity    Int
+  unitPrice   Int
+  totalAmount Int
+  status      ShipmentStatus @default(COMPLETED)
+  createdById String?
+  createdBy   User?          @relation(fields: [createdById], references: [id])
+  cancelledAt DateTime?
+  createdAt   DateTime       @default(now())
+}
+
+// Auth.js(NextAuth) PrismaAdapter가 요구하는 표준 모델
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

@@ -1,0 +1,80 @@
+{
+  "title": "출판사 ERP 시스템 구축 체크리스트",
+  "source": "erpsystem-goal.md",
+  "categories": [
+    {
+      "id": "foundation",
+      "name": "공통 기반 (로그인/조직/권한)",
+      "section": "2",
+      "items": [
+        { "id": "foundation-01", "title": "Google OAuth 로그인 연동 (별도 회원가입 기능 없음)", "done": true },
+        { "id": "foundation-02", "title": "허용된 회사 이메일만 로그인 허용 (이메일 화이트리스트/도메인 검증, 미등록 이메일은 로그인 차단)", "done": true },
+        { "id": "foundation-03", "title": "로그인 성공 시 사전 등록된 권한(관리자/중간관리자/사용자)으로 세션 부여", "done": true },
+        { "id": "foundation-04", "title": "3단계 권한(관리자/중간관리자/사용자) 체계 구현", "done": true },
+        { "id": "foundation-05", "title": "부서(마케팅/IT·모바일 편집부/수험서편집부/인문학편집부/운영) 조직 구조 관리", "done": true },
+        { "id": "foundation-06", "title": "사용자 계정(허용 이메일·역할) 등록/수정/삭제 (관리자 기능, 회원가입 없이 사전 등록 필수)", "done": true },
+        { "id": "foundation-07", "title": "부서별 중간관리자 지정 기능", "done": true },
+        { "id": "foundation-08", "title": "역할별 데이터 접근 범위 제한 (사용자=본인 / 중간관리자=소속팀 / 관리자=전사)", "done": true },
+        { "id": "foundation-09", "title": "주요 이벤트 알림 기능 (결재 요청·승인·반려, 재고 부족 등)", "done": true },
+        { "id": "foundation-10", "title": "수정 불가 변경 로그(audit log) 기록", "done": true }
+      ]
+    },
+    {
+      "id": "inventory",
+      "name": "재고·출고·매출 관리",
+      "section": "3.1",
+      "items": [
+        { "id": "inventory-01", "title": "도서 마스터 등록/수정/조회 (ISBN, 제목, 정가, 담당부서)", "done": true },
+        { "id": "inventory-02", "title": "거래처(서점/총판) 등록/수정/조회", "done": true },
+        { "id": "inventory-03", "title": "출고 등록 화면 (거래처/도서/수량/공급가 입력, 운영팀 사용)", "done": true },
+        { "id": "inventory-04", "title": "출고 등록 시 재고 자동 차감", "done": true },
+        { "id": "inventory-05", "title": "출고 등록 시 매출 자동 집계", "done": true },
+        { "id": "inventory-06", "title": "도서별/창고별 실시간 재고 현황 조회", "done": true },
+        { "id": "inventory-07", "title": "일/월/부서별/도서별 실시간 매출 대시보드", "done": true },
+        { "id": "inventory-08", "title": "재고 부족(임계 수량 이하) 알림", "done": true },
+        { "id": "inventory-09", "title": "출고 취소·반품 처리 및 재고/매출 역반영", "done": true }
+      ]
+    },
+    {
+      "id": "attendance",
+      "name": "근태·휴가 관리",
+      "section": "3.2",
+      "items": [
+        { "id": "attendance-01", "title": "로그인 연동 출근 기록", "done": true },
+        { "id": "attendance-02", "title": "퇴근 기록 처리 (로그아웃 또는 퇴근 버튼)", "done": true },
+        { "id": "attendance-03", "title": "본인 근태 이력 조회", "done": true },
+        { "id": "attendance-04", "title": "중간관리자의 소속 팀원 근태 현황 조회", "done": true },
+        { "id": "attendance-05", "title": "휴가 신청 기능 (연차/반차 등 유형 구분)", "done": true },
+        { "id": "attendance-06", "title": "휴가 승인 흐름 구현 (중간관리자 1차 승인 → 대표 최종 승인)", "done": true },
+        { "id": "attendance-07", "title": "잔여 연차 자동 계산 및 표시", "done": true },
+        { "id": "attendance-08", "title": "관리자의 전사 근태/휴가 통계 조회", "done": true }
+      ]
+    },
+    {
+      "id": "approval",
+      "name": "전자결재(기획) 시스템",
+      "section": "3.3",
+      "items": [
+        { "id": "approval-01", "title": "기획 승인 결재 양식 구현", "done": true },
+        { "id": "approval-02", "title": "선계약금 승인 결재 양식 구현", "done": true },
+        { "id": "approval-03", "title": "파기 승인 결재 양식 구현", "done": true },
+        { "id": "approval-04", "title": "결재 라인 처리 로직 (기안자 → 소속 중간관리자 → 대표)", "done": true },
+        { "id": "approval-05", "title": "결재 상태 관리 (대기 / 1차 승인 / 최종 승인 / 반려)", "done": true },
+        { "id": "approval-06", "title": "반려 사유 기재 및 재기안 기능", "done": true },
+        { "id": "approval-07", "title": "결재 처리 알림 (요청/승인/반려)", "done": true },
+        { "id": "approval-08", "title": "결재 이력 조회 (기안자·부서·도서별)", "done": true }
+      ]
+    },
+    {
+      "id": "nonfunctional",
+      "name": "비기능 요구사항",
+      "section": "5",
+      "items": [
+        { "id": "nonfunctional-01", "title": "사내·외부 접속이 가능한 반응형 웹 UI", "done": true },
+        { "id": "nonfunctional-02", "title": "출고-재고-매출 간 트랜잭션 정합성 보장", "done": true },
+        { "id": "nonfunctional-03", "title": "결재·근태·출고 이력 수정 불가 처리 및 변경 로그 적용", "done": true },
+        { "id": "nonfunctional-04", "title": "알림 채널 설계 및 적용 (이메일/시스템 알림 등)", "done": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --turbopack)",
+      "Bash(npx prisma *)",
+      "Bash(npm install *)",
+      "Bash(npm view *)",
+      "Bash(node -e \"const m = require\\('lucide-react'\\); console.log\\(Object.keys\\(m\\).filter\\(k=>k.includes\\('Icon'\\)\\).slice\\(0,10\\)\\)\")",
+      "Bash(curl -s -b authjs.session-token=__TRACKED_VAR__ http://localhost:3000/api/_dev-test)",
+      "Bash(netstat -ano)",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(curl -s -b authjs.session-token=__TRACKED_VAR__ 'http://localhost:3000/api/devtest?step=admin-final&leaveId=cmqt759mi0005ekv7vh3bttc7&memberId=cmqt750gs0002ekv749ylvl6u')"
+    ]
+  }
+}
